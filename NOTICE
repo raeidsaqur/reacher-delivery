@@ -1,0 +1,20 @@
+reacher-delivery
+Copyright (c) 2026 Raeid Saqur
+Released under the MIT License (see LICENSE).
+
+This package is a modified version of the ReacherDelivery environment of
+
+  R. Saqur, A. Garg and F. Rudzicz. Reward Learning using Structural Motifs in Inverse Reinforcement Learning.
+  arXiv:2209.13489, 2022 (SMIRL).
+
+which is itself a modification of the Gym MuJoCo Reacher. The arm, the coloured balls, the ball size and the 0.02
+touch radius follow the SMIRL environment. The task automata (strict Sequence1-4 and Switch), their event semantics,
+the terminal reward, the exogenous signal, the distractor balls, the randomised layouts and the scripted oracle are new
+in this package. It builds on the following work.
+
+1. The MuJoCo reacher model of OpenAI Gym and Gymnasium (MIT License; Copyright (c) 2016 OpenAI and
+   Copyright (c) 2022 Farama Foundation). The arena and arm in src/reacher_delivery/assets/reacher_delivery.xml
+   derive from it.
+
+2. Gymnasium's MujocoEnv base class, used as a dependency.
+   M. Towers et al. Gymnasium: A Standard Interface for Reinforcement Learning Environments. arXiv:2407.17032, 2024.
