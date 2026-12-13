@@ -18,3 +18,6 @@ in this package. It builds on the following work.
 
 2. Gymnasium's MujocoEnv base class, used as a dependency.
    M. Towers et al. Gymnasium: A Standard Interface for Reinforcement Learning Environments. arXiv:2407.17032, 2024.
+
+3. baselines/cleanrl/ adapts CleanRL (MIT, copyright 2019 CleanRL developers).
+   See baselines/cleanrl/LICENSE in the repository.

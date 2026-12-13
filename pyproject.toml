@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.21"]
+requires = ["hatchling>=1.27", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "reacher-delivery"
-version = "1.0.0"
+dynamic = ["version"]
 description = "A continuous-control benchmark with non-Markovian, delayed, terminal-only rewards (Gymnasium, MuJoCo)"
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,12 @@ authors = [{ name = "Raeid Saqur" }]
 keywords = ["reinforcement learning", "gymnasium", "mujoco", "non-Markovian rewards", "credit assignment"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
@@ -25,12 +30,38 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+baselines = ["torch>=2", "tyro"]
+docs = ["mkdocs-material>=9,<10"]
+evidence = ["matplotlib"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/reacher_delivery"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE", "NOTICE", "CITATION.cff"]
+only-include = ["pyproject.toml", "scripts", "src", "tests", "README.md", "LICENSE", "NOTICE", "CITATION.cff"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.urls]
+Documentation = "https://raeidsaqur.github.io/reacher-delivery/"
+Repository = "https://github.com/raeidsaqur/reacher-delivery"
+Issues = "https://github.com/raeidsaqur/reacher-delivery/issues"
+Changelog = "https://raeidsaqur.github.io/reacher-delivery/changelog/"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+fallback_version = "1.1.0"
+local_scheme = "no-local-version"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/reacher_delivery/_version.py"
+
+[tool.ruff]
+extend-exclude = ["_version.py", "site", "dist"]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

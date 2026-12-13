@@ -27,8 +27,8 @@ def _episode(job):
     import reacher_delivery  # noqa: F401
     from reacher_delivery.oracle import oracle_action
 
-    seed, horizon, nd = job
-    env = gym.make("ReacherDelivery/Switch-v1", p_signal=0.0, horizon=horizon, n_distractors=nd)
+    seed, horizon, nd, version = job
+    env = gym.make(f"ReacherDelivery/Switch-{version}", p_signal=0.0, horizon=horizon, n_distractors=nd)
     env.reset(seed=seed)
     u = env.unwrapped
     red = second = None
@@ -49,10 +49,11 @@ def main():
     parser.add_argument("--horizon", type=int, default=60)
     parser.add_argument("--n-distractors", type=int, default=4)
     parser.add_argument("--max-w", type=int, default=12)
+    parser.add_argument("--version", default="v1", help="registered version suffix: v1 or v2")
     parser.add_argument("--workers", type=int, default=min(32, os.cpu_count() or 1))
     args = parser.parse_args()
     with Pool(args.workers) as pool:
-        res = pool.map(_episode, [(s, args.horizon, args.n_distractors) for s in range(args.episodes)])
+        res = pool.map(_episode, [(s, args.horizon, args.n_distractors, args.version) for s in range(args.episodes)])
     red = np.array([r[0] for r in res], dtype=float)
     second = np.array([r[1] for r in res], dtype=float)
     print(f"episodes {len(res)}, oracle accepted {np.mean([r[2] for r in res]):.3f} (Switch, no signal)")
@@ -67,7 +68,9 @@ def main():
         strict = np.mean([(steps < r).mean() for r in red])
         weak = np.mean([(steps <= r).mean() for r in red])
         gaps = (second[:, None] - steps[None, :]).ravel()
-        print(f"| {w} | {strict:.4f} | {weak:.4f} | {gaps.min():.0f}, {np.percentile(gaps, 5):.0f}, {np.median(gaps):.0f} |")
+        print(
+            f"| {w} | {strict:.4f} | {weak:.4f} | {gaps.min():.0f}, {np.percentile(gaps, 5):.0f}, {np.median(gaps):.0f} |"
+        )
 
 
 if __name__ == "__main__":

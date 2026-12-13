@@ -1,0 +1,21 @@
+site_name: ReacherDelivery
+site_url: https://raeidsaqur.github.io/reacher-delivery/
+repo_url: https://github.com/raeidsaqur/reacher-delivery
+theme:
+  name: material
+  palette:
+    primary: teal
+    accent: amber
+  font: false
+nav:
+  - Home: index.md
+  - Getting started: start.md
+  - Tasks: tasks.md
+  - Observations, actions and rewards: interface.md
+  - Versions: versions.md
+  - Reference results: results.md
+  - Baselines: baselines.md
+  - API: api.md
+  - Differences from SMIRL: origins.md
+  - Citing: citing.md
+  - Changelog: changelog.md

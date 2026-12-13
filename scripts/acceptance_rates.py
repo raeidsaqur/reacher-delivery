@@ -1,7 +1,7 @@
 """Acceptance rates of the reference policies on the registered ReacherDelivery tasks (the README tables).
 
-Every episode is built with ``gym.make(env_id, **kwargs)`` from the registered IDs; ``--kwargs`` passes any further
-constructor keyword arguments as JSON. Policies:
+Every episode is built with ``gym.make(env_id, **kwargs)`` from the registered IDs of ``--version`` (``v1`` or
+``v2``); ``--kwargs`` passes any further constructor keyword arguments as JSON. Policies:
 
 * ``random``: uniform random actions in [-1, 1]^2.
 * ``hold5``, ``hold10`` (any ``holdK``): a uniform random action repeated for K steps.
@@ -47,11 +47,11 @@ def _episode(job):
         task_balls,
     )
 
-    task, policy, seed, kwargs = job
+    task, policy, seed, kwargs, version = job
     kwargs = dict(kwargs)
     if policy == "clock":
         kwargs["observe_time"] = True
-    env = gym.make(f"ReacherDelivery/{task}-v1", **kwargs)
+    env = gym.make(f"ReacherDelivery/{task}-{version}", **kwargs)
     env.reset(seed=seed)
     u = env.unwrapped
     rng = np.random.default_rng(1_000_003 * (1 + seed))
@@ -140,6 +140,7 @@ def main():
     parser.add_argument("--tasks", nargs="+", default=list(TASKS))
     parser.add_argument("--policies", nargs="+", default=list(POLICIES))
     parser.add_argument("--kwargs", type=json.loads, default={}, help="extra constructor kwargs as JSON")
+    parser.add_argument("--version", default="v1", help="registered version suffix: v1 or v2")
     parser.add_argument("--workers", type=int, default=min(32, os.cpu_count() or 1))
     parser.add_argument("--csv", help="write one row per configuration and policy")
     parser.add_argument("--episodes-csv", help="write one row per episode")
@@ -155,7 +156,7 @@ def main():
                     if policy.startswith("blind_") and task != "Switch":
                         continue
                     configs.append((horizon, nd, task, policy))
-                    jobs += [(task, policy, s, tuple(sorted(kwargs.items()))) for s in seeds]
+                    jobs += [(task, policy, s, tuple(sorted(kwargs.items())), args.version) for s in seeds]
     with Pool(args.workers) as pool:
         results = pool.map(_episode, jobs, chunksize=4)
 
@@ -166,7 +167,9 @@ def main():
         table.append(dict(horizon=horizon, n_distractors=nd, task=task, policy=policy, **summarise(rows)))
         episodes += [dict(horizon=horizon, n_distractors=nd, **r) for r in rows]
 
-    print("| horizon | distractors | task | policy | accepted | rate [95% CI] | final progress > 0 | steps to accept (median, p95) |")
+    print(
+        "| horizon | distractors | task | policy | accepted | rate [95% CI] | final progress > 0 | steps to accept (median, p95) |"
+    )
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in table:
         print(

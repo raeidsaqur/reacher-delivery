@@ -7,3 +7,6 @@ dist/
 .pytest_cache/
 *.mp4
 *.gif
+.ruff_cache/
+src/reacher_delivery/_version.py
+site/

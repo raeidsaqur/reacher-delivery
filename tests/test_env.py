@@ -56,13 +56,74 @@ def joint_pd(q_goal):
 
 # ------------------------------------------------------------------------------------------ registration and defaults
 def test_registered_ids():
-    assert reacher_delivery.ENV_IDS == tuple(
-        f"ReacherDelivery/{n}-v1" for n in ("Sequence1", "Sequence2", "Sequence3", "Sequence4", "Switch")
+    names = ("Sequence1", "Sequence2", "Sequence3", "Sequence4", "Switch")
+    assert reacher_delivery.ENV_IDS_V1 == tuple(f"ReacherDelivery/{n}-v1" for n in names)
+    assert reacher_delivery.ENV_IDS_V2 == tuple(f"ReacherDelivery/{n}-v2" for n in names)
+    assert reacher_delivery.ENV_IDS_FIXED_V2 == tuple(f"ReacherDelivery/{n}-Fixed-v2" for n in names)
+    assert reacher_delivery.ENV_IDS == (
+        reacher_delivery.ENV_IDS_V1 + reacher_delivery.ENV_IDS_FIXED_V2 + reacher_delivery.ENV_IDS_V2
     )
     rd = sorted(k for k in registry if k.startswith("ReacherDelivery/"))
     assert rd == sorted(reacher_delivery.ENV_IDS)
     assert not any(k.endswith("-v0") for k in rd)
-    assert reacher_delivery.__version__ == "1.0.0"
+    from importlib.metadata import version
+
+    assert reacher_delivery.__version__ == version("reacher-delivery")
+
+
+def test_v1_registrations_are_unchanged():
+    tasks = ("sequence1", "sequence2", "sequence3", "sequence4", "switch")
+    for env_id, task in zip(reacher_delivery.ENV_IDS_V1, tasks):
+        assert registry[env_id].kwargs == {"task": task}
+
+
+def test_v2_registrations_are_v1_plus_the_motor_settings():
+    tasks = ("sequence1", "sequence2", "sequence3", "sequence4", "switch")
+    families = ((reacher_delivery.ENV_IDS_V2, False), (reacher_delivery.ENV_IDS_FIXED_V2, True))
+    for ids, fixed in families:
+        for env_id, task in zip(ids, tasks):
+            extra = {"fixed_layout": True} if fixed else {}
+            assert registry[env_id].kwargs == {"task": task, **reacher_delivery.V2_KWARGS, **extra}
+            env = gym.make(env_id)
+            u = env.unwrapped
+            for key, value in {**reacher_delivery.V2_KWARGS, **extra}.items():
+                assert getattr(u, key) == value
+            assert u.fixed_layout == fixed and u.ball_size == u.touch_threshold
+            assert (u.n_distractors, u.reward_mode, u.observe_time, u.touch_test) == (4, "terminal", False, "swept")
+            assert (u.horizon, u.action_repeat, u.frame_skip, u.signal_window) == (60, 1, 2, (1, 6))
+            v1 = gym.make(env_id.replace("-Fixed-v2", "-v1").replace("-v2", "-v1"))
+            n_balls = len(u.ball_labels)
+            assert env.observation_space.shape == (v1.observation_space.shape[0] + 2 * n_balls,)
+
+
+def test_v2_settings_match_registration():
+    assert reacher_delivery.V2_KWARGS == {"observe_relative": True}
+
+
+def test_v2_ids_match_v1_with_the_v2_kwargs():
+    """A -v2 (-Fixed-v2) episode is the v1 episode with the same constructor kwargs, step for step."""
+    rng = np.random.default_rng(3)
+    actions = rng.uniform(-1, 1, size=(60, 2))
+    for env_id in reacher_delivery.ENV_IDS_V2 + reacher_delivery.ENV_IDS_FIXED_V2:
+        v1_id = env_id.replace("-Fixed-v2", "-v1").replace("-v2", "-v1")
+        extra = {"fixed_layout": True} if "Fixed" in env_id else {}
+        a, b = gym.make(env_id), gym.make(v1_id, **reacher_delivery.V2_KWARGS, **extra)
+        oa, _ = a.reset(seed=5)
+        ob, _ = b.reset(seed=5)
+        assert np.array_equal(oa, ob)
+        for act in actions:
+            ra, rb = a.step(act), b.step(act)
+            assert np.array_equal(ra[0], rb[0]) and ra[1:4] == rb[1:4]
+
+
+def test_fixed_v2_puts_the_task_balls_at_the_smirl_positions():
+    for env_id in reacher_delivery.ENV_IDS_FIXED_V2:
+        env = gym.make(env_id)
+        for seed in range(3):
+            env.reset(seed=seed)
+            pos = env.unwrapped.ball_positions
+            for p, xy in reacher_delivery.SMIRL_LAYOUT.items():
+                assert np.allclose(pos[p], xy)
 
 
 @pytest.mark.parametrize("env_id", reacher_delivery.ENV_IDS)
@@ -138,9 +199,10 @@ def test_reset_does_not_carry_over_state():
 def test_terminal_reward_only_at_the_end_and_no_early_termination(env_id):
     for seed in range(2):
         for policy in (random_policy(seed), oracle_action, CycleController()):
-            trace = rollout(gym.make(env_id), seed, policy)
+            env = gym.make(env_id)
+            trace = rollout(env, seed, policy)
             steps = trace[1:]
-            assert len(steps) == 60
+            assert len(steps) == env.unwrapped.horizon
             assert all(r == 0.0 and not term and not trunc for _, r, term, trunc, _ in steps[:-1])
             _, r_final, term, trunc, info = steps[-1]
             assert term and not trunc

@@ -1,0 +1,48 @@
+name: Publish pypi
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: read }
+jobs:
+  tests:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    uses: ./.github/workflows/tests.yml
+  build:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v6
+      - run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -Fx "version: $version" CITATION.cff
+          bash scripts/release_notes.sh "$version" > /dev/null
+          uv build
+          uvx twine check dist/*
+          python scripts/check_dist.py "$version"
+      - uses: actions/upload-artifact@v4
+        with: { name: packages, path: dist/, if-no-files-found: error }
+  publish:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: dist }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+  announce:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/release_notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md

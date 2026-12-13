@@ -1,0 +1,22 @@
+name: Documentation
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'src/**', 'mkdocs.yml', 'pyproject.toml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  pages:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --extra docs mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4

@@ -87,6 +87,16 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
         min_separation: Minimum distance between sampled ball centres.
         start_clearance: Minimum distance between the initial fingertip and every ball centre.
         frame_skip: Physics substeps per environment step (timestep 0.01 s).
+        action_repeat: Times the agent's action is repeated per environment step: each step runs
+            ``frame_skip * action_repeat`` physics substeps with the same torque, and the touch test still checks every
+            substep. ``horizon`` and ``signal_window`` count environment (agent) steps. The default 1 is v1.
+        ball_size: Rendered radius of every ball. ``None`` (default) draws the balls with radius ``touch_threshold``, so
+            a ball is drawn exactly as large as its touch region; with the v1 defaults this is the model's 0.02. The ball
+            size does not affect the physics, the observation or the touch test.
+        observe_relative: Append the fingertip-to-ball vector ``ball - fingertip`` of every ball (task balls, then
+            distractors, in the order of the ball positions), as Gymnasium's Reacher observes its fingertip-to-target
+            vector. It is a function of the observation, so it changes how easy the observation is to use, not what it
+            contains; it says nothing about the automaton or the order. Off by default (v1).
     """
 
     metadata = {
@@ -114,6 +124,9 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
         start_clearance: float = 0.05,
         frame_skip: int = 2,
         default_camera_config: dict[str, Any] | None = None,
+        action_repeat: int = 1,
+        ball_size: float | None = None,
+        observe_relative: bool = False,
         **kwargs,
     ):
         utils.EzPickle.__init__(
@@ -136,6 +149,9 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
             start_clearance,
             frame_skip,
             default_camera_config,
+            action_repeat,
+            ball_size,
+            observe_relative,
             **kwargs,
         )
         if reward_mode not in REWARD_MODES:
@@ -146,6 +162,14 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
             raise ValueError(f"n_distractors must be in 0..{MAX_DISTRACTORS}")
         if horizon < 1:
             raise ValueError("horizon must be positive")
+        if int(action_repeat) != action_repeat or action_repeat < 1:
+            raise ValueError("action_repeat must be a positive integer")
+        if int(frame_skip) != frame_skip or frame_skip < 1:
+            raise ValueError("frame_skip must be a positive integer")
+        if not touch_threshold > 0:
+            raise ValueError("touch_threshold must be positive")
+        if ball_size is not None and not ball_size > 0:
+            raise ValueError("ball_size must be positive")
         r_in, r_out = layout_radius
         if not 0.02 <= r_in < r_out <= 0.20:
             raise ValueError("layout_radius must satisfy 0.02 <= inner < outer <= 0.20 (the fingertip's reach)")
@@ -173,9 +197,14 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
         self.layout_radius = (float(r_in), float(r_out))
         self.min_separation = float(min_separation)
         self.start_clearance = float(start_clearance)
+        self.action_repeat = int(action_repeat)
+        self.ball_size = self.touch_threshold if ball_size is None else float(ball_size)
+        self.observe_relative = bool(observe_relative)
 
         self.ball_labels: tuple[str, ...] = BALL_EVENTS + tuple(f"d{i}" for i in range(self.n_distractors))
         obs_dim = 2 + 2 + 2 + 2 + 2 * len(self.ball_labels) + int(self.observe_time) + int(self.observe_signal)
+        if self.observe_relative:
+            obs_dim += 2 * len(self.ball_labels)
         observation_space = Box(low=-np.inf, high=np.inf, shape=(obs_dim,), dtype=np.float64)
 
         # Instance metadata without render_fps while MujocoEnv checks it, so any frame_skip is accepted.
@@ -183,7 +212,7 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
         MujocoEnv.__init__(
             self,
             XML_PATH,
-            frame_skip,
+            int(frame_skip) * self.action_repeat,
             observation_space=observation_space,
             default_camera_config=default_camera_config or DEFAULT_CAMERA_CONFIG,
             **kwargs,
@@ -197,6 +226,10 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
         self._mocap_ids = [int(self.model.body(name).mocapid[0]) for name in body_names]
         for i in range(self.n_distractors, MAX_DISTRACTORS):
             self.model.geom_rgba[self.model.geom(f"distractor{i}").id, 3] = 0.0
+        for name in body_names:
+            geom_id = self.model.geom(name).id
+            if self.model.geom_size[geom_id, 0] != self.ball_size:
+                self.model.geom_size[geom_id, 0] = self.ball_size
         self._fingertip_id = self.model.body("fingertip").id
 
         self._t = 0
@@ -270,7 +303,9 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
             if balls is not None:
                 break
         else:
-            raise RuntimeError("could not sample a ball layout; loosen layout_radius, min_separation or start_clearance")
+            raise RuntimeError(
+                "could not sample a ball layout; loosen layout_radius, min_separation or start_clearance"
+            )
 
         self._balls = balls
         for i, mocap_id in enumerate(self._mocap_ids[: len(self.ball_labels)]):
@@ -372,6 +407,8 @@ class ReacherDeliveryEnv(MujocoEnv, utils.EzPickle):
             self.fingertip,
             self._balls.flatten(),
         ]
+        if self.observe_relative:
+            parts.append((self._balls - self.fingertip).flatten())
         if self.observe_time:
             parts.append(np.array([self._t / self.horizon]))
         if self.observe_signal:

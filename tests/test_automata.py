@@ -2,7 +2,15 @@ from itertools import combinations
 
 import pytest
 
-from reacher_delivery.automata import BALL_EVENTS, SIGNAL, TaskAutomaton, make_task, sequence_task, switch_task, task_names
+from reacher_delivery.automata import (
+    BALL_EVENTS,
+    SIGNAL,
+    TaskAutomaton,
+    make_task,
+    sequence_task,
+    switch_task,
+    task_names,
+)
 
 DISTRACTORS = ("d0", "d1", "d2", "d3")
 LABELS = BALL_EVENTS + DISTRACTORS

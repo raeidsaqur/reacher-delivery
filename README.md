@@ -11,9 +11,13 @@ The environment is a modified version of the SMIRL ReacherDelivery environment (
 a modification of the Gym MuJoCo Reacher. The tasks, their semantics, the reward and the layouts are new in this
 package (see "Differences from the SMIRL environment").
 
+[![Tests](https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml/badge.svg)](https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/reacher-delivery)](https://pypi.org/project/reacher-delivery/)
+[Documentation](https://raeidsaqur.github.io/reacher-delivery/) · Demo and preprint forthcoming.
+
 ## What the benchmark tests
 
-A task tests credit assignment over histories only if it has these three properties together. The evidence is at the
+The benchmark combines three challenges for credit assignment. The evidence is at the
 headline configuration (horizon 60, four distractors, 300 seeds per row; `scripts/acceptance_rates.py`).
 
 1. **Delay.** The reward arrives only at step 60. The touches that decide it happen much earlier: the oracle completes
@@ -22,12 +26,12 @@ headline configuration (horizon 60, four distractors, 300 seeds per row; `script
 2. **Non-Markovian (history-dependent) reward.** The reward is a function of the order of touch events. A wrong
    task-ball touch fails the episode, so the order itself must be credited. On Sequence4, an order-blind policy that
    visits the four balls in a random order is accepted in 5.0% of episodes (1/4! = 4.2%), the reverse-order cycle in
-   0%, and the oracle in 100%. Two episodes can end in the same final observation with different rewards (tested).
+   0%, and the oracle in 100%. Two episodes can end in final observations within 1e-3 at horizon 100 with different rewards (tested).
 3. **Distractors.** Four grey balls that no task refers to sit among the task balls; their touches appear in `info` but
    never change the reward. In Switch, an exogenous signal that the agent does not control decides the second ball.
 
 Formally, the task is a non-Markovian reward decision process (NMRDP; Bacchus, Boutilier and Grove, 1996): the reward is
-a regular function of the touch-event history, computed by a small deterministic automaton, and is Markov only in the
+a regular function of the touch-event history, computed by a small deterministic automaton, and can be evaluated from events in the
 product of the observation with the hidden automaton state (`AutomatonStateObservation` gives that product to oracle
 baselines). Non-Markovian reward environments are not new; this package provides a continuous-control instance with
 terminal-only reward, strict order, distractors and a conditional task.
@@ -61,11 +65,7 @@ Reproduce with `python scripts/acceptance_rates.py --horizons 60 200`.
 
 ## Install
 
-The repository is private; install with SSH access:
-
-```bash
-pip install "git+ssh://git@github.com/raeidsaqur/reacher-delivery.git"
-```
+`pip install reacher-delivery`
 
 or, from a checkout, `uv pip install -e ".[test]"`. Python 3.10 or later. Runtime dependencies: `gymnasium[mujoco]`,
 `mujoco` and `numpy` only.
@@ -87,6 +87,8 @@ Keyword arguments to `gym.make` set the options below, for example
 `gym.make("ReacherDelivery/Switch-v1", observe_signal=False)`.
 
 ## Tasks
+
+Use `-v2` for fingertip-to-ball vectors to ease motor exploration, or `-Fixed-v2` for those vectors with the SMIRL task layout.
 
 | ID | Task | Automaton states | Fewest touches |
 | --- | --- | --- | --- |
@@ -127,7 +129,7 @@ after the decision, and a signal-blind policy would be accepted in most episodes
 | elapsed fraction `t / horizon` | 1 | if `observe_time` (default off) |
 | signal impulse | 1 | if `observe_signal` (default on for Switch, off otherwise) |
 
-Default observation sizes: 24 (Sequence tasks) and 25 (Switch). Actions are joint torques in [-1, 1]² (gear 200).
+v1 observation sizes: 24 (Sequence tasks) and 25 (Switch). Actions are joint torques in [-1, 1]² (gear 200).
 One step is two physics substeps of 0.01 s.
 
 Reward modes (`reward_mode`):
@@ -142,7 +144,7 @@ The episode always ends with `terminated=True` at step `horizon` (default 60), w
 rejected; no `TimeLimit` wrapper is registered. `terminate_on_accept=True` ends it at acceptance instead (off by
 default, because it reveals the moment of success). There is no option to end on rejection.
 
-`info` holds `t`, `labels` (balls touched during the step), `events` (balls whose touch began during the step),
+`info` holds `t`, `labels` (balls touched during the step), `events` (sorted union of substep onsets),
 `signal` (fired this step), `signal_fired`, `signal_step` (-1 until it fires), `automaton_state`, `accepted`,
 `rejected`, `is_success` and `progress`. `info` is privileged: learners must not read it.
 
@@ -167,12 +169,15 @@ default, because it reveals the moment of success). There is no option to end on
 | `min_separation` | 0.06 | between ball centres |
 | `start_clearance` | 0.05 | between the initial fingertip and every ball |
 | `frame_skip` | 2 | physics substeps per step |
+| `action_repeat` | 1 | multiplier for physics substeps per action |
+| `ball_size` | None | visual radius, defaults to touch threshold |
+| `observe_relative` | False on v1 | append a displacement vector for each ball before optional time and signal channels |
 
 Layouts are sampled uniformly over the annulus by rejection, from the environment's seeded generator only. The oracle
 needs no layout constraint beyond these.
 
-**Why the clock is off.** With `observe_time=True`, a memoryless policy that reads only the clock and the ball
-positions solves the ordered tasks in 99–100% of episodes (table above). Use the clock only as a control.
+**Why the clock is off.** With `observe_time=True`, a memoryless policy that uses the clock and ball
+positions (plus the Switch signal) solves the ordered tasks in 99–100% of episodes (table above). Use the clock only as a control.
 
 ## Oracle, controls and wrappers
 
@@ -185,15 +190,15 @@ positions solves the ordered tasks in 99–100% of episodes (table above). Use t
   left it). The oracle does not read the future signal schedule.
 - `reacher_delivery.oracle.OrderController(order, cycle=False)` visits balls in a fixed order with the same planned
   reaching (the reverse-cycle, random-order and signal-blind controls); `clock_staged_action` is the clock control.
-- `reacher_delivery.AutomatonStateObservation` appends a one-hot automaton state to the observation. This makes the
-  task Markov and is the input of reward-machine oracle baselines. Do not use it for methods that must infer the task
+- `reacher_delivery.AutomatonStateObservation` appends a one-hot automaton state to the observation. This exposes the
+  task state and is the input of reward-machine oracle baselines. Do not use it for methods that must infer the task
   structure.
 
 ## Differences from the SMIRL environment
 
 | | SMIRL ReacherDelivery | reacher-delivery v1 |
 | --- | --- | --- |
-| Tasks | SMIRL's task set | own strict tasks: Sequence1–4 and the conditional Switch |
+| Tasks | SMIRL's task set | strict tasks: Sequence1–4 and the conditional Switch |
 | Semantics | a touch the current state does not mention is ignored | any out-of-order task-ball onset rejects (absorbing); onsets, not touch levels; simultaneous onsets reject |
 | Reward | dense, `-|a|^2 - 0.1` plus 10 per transition | terminal only by default; `progress` and `smirl_legacy` modes |
 | Observation | automaton state, cos/sin of joint angles, red ball position, joint velocities, fingertip−red | arm, fingertip, all balls; no automaton state |
@@ -217,7 +222,7 @@ python -m pytest
 
 The suite runs Gymnasium's `check_env` on every ID; checks every task automaton on every state and every set of events
 against an independent statement of the task; checks the onset semantics (staying on a ball versus touching it again),
-simultaneous onsets, signal-before-touch ordering, the Switch latch and late signals; shows two episodes with the same
+simultaneous onsets, signal-before-touch ordering, the Switch latch and late signals; shows two episodes with nearly identical
 final observation and different rewards; checks determinism, reset hygiene, terminal-only rewards with no early
 termination, layout constraints, the swept touch test, signal timing, distractor labels, the reward modes and
 pickling; and checks that the oracle solves every task and that the reverse-order cycle is never accepted. Nothing
@@ -229,6 +234,14 @@ See [NOTICE](NOTICE) for the sources of the model, and [CITATION.cff](CITATION.c
 package, please cite SMIRL, the environment it modifies:
 
 ```bibtex
+@software{saqur2026reacherdelivery,
+  author = {Raeid Saqur},
+  title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
+  year = {2026},
+  version = {1.1.0},
+  url = {https://github.com/raeidsaqur/reacher-delivery}
+}
+
 @article{saqur2022smirl,
   title   = {Reward Learning using Structural Motifs in Inverse Reinforcement Learning},
   author  = {Saqur, Raeid and Garg, Animesh and Rudzicz, Frank},
@@ -252,3 +265,7 @@ For the NMRDP concept:
 ## Licence
 
 MIT (see [LICENSE](LICENSE)).
+
+## Reproducing the tables and figure
+
+From a checkout, install `pip install -e '.[evidence]'`. Run `python scripts/acceptance_rates.py --csv rates.csv` and then `python scripts/evidence.py rates.csv generated`. The latter checks two Sequence4 histories before drawing the paired trajectories.

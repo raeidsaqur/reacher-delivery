@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReacherDelivery · Episode explorer</title>
+<link rel="stylesheet" href="css/main.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+<header><small>CONTINUOUS CONTROL &nbsp; / &nbsp; EPISODE EXPLORER</small>
+<h1>ReacherDelivery</h1>
+<p>Touch the coloured balls in order. A wrong touch ends the chance of success, but the reward waits until the last step.</p></header>
+<section class="bar">
+<label>Task<select id="task"></select></label>
+<label>Version<select id="version"><option>v1</option><option>Fixed-v2</option></select></label>
+<label>Policy<select id="policy"></select></label>
+<label>Seed<select id="seed"></select></label>
+<label><input id="pair" type="checkbox" checked> Compare order</label>
+<label><input id="reveal" type="checkbox"> Reveal hidden state</label>
+</section>
+<p id="goal"></p>
+<div id="panels"></div>
+<section class="bar">
+<button id="play">Play</button><button id="back" aria-label="Previous step">−1</button><button id="next" aria-label="Next step">+1</button>
+<input id="time" aria-label="Episode step" type="range" min="1" max="60" value="1">
+<output id="step"></output>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</section>
+<p>Space plays or pauses. Arrow keys step. Grey touches have no effect.</p>
+<details id="clock"><summary>Why hide the clock?</summary>
+<p>With elapsed time, a controller can aim at the next target on a schedule, even without tracking successful touches. This replay gives the clock controller the Switch signal too.</p></details>
+<pre id="snippet"></pre>
+<p>A modified version of the SMIRL ReacherDelivery environment (Saqur, Garg and Rudzicz, 2022), itself a modification of the Gym MuJoCo Reacher.</p>
+<footer id="report"></footer>
+</main></body></html>

@@ -1,0 +1,33 @@
+name: Publish testpypi
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v6
+      - run: |
+          version=$(bash scripts/dev_version.sh)
+          SETUPTOOLS_SCM_PRETEND_VERSION="$version" uv build
+          uvx twine check dist/*
+          python scripts/check_dist.py "$version"
+      - uses: actions/upload-artifact@v4
+        with: { name: packages, path: dist/, if-no-files-found: error }
+  publish:
+    if: github.repository == 'raeidsaqur/reacher-delivery' && !github.event.repository.private && vars.RELEASE_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: dist }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/

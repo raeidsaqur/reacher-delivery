@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this package, please cite the SMIRL paper (preferred citation), the environment this package modifies."
-title: "reacher-delivery: a continuous-control benchmark with non-Markovian, delayed, terminal-only rewards"
+message: "Please cite the software and its SMIRL predecessor."
+title: "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards"
 type: software
-version: 1.0.0
-date-released: 2026-12-04
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/raeidsaqur/reacher-delivery"
 authors:
@@ -15,16 +14,16 @@ keywords:
   - credit assignment
   - MuJoCo
   - Gymnasium
-preferred-citation:
-  type: article
-  title: "Reward Learning using Structural Motifs in Inverse Reinforcement Learning"
-  authors:
-    - family-names: Saqur
-      given-names: Raeid
-    - family-names: Garg
-      given-names: Animesh
-    - family-names: Rudzicz
-      given-names: Frank
-  year: 2022
-  journal: "arXiv preprint arXiv:2209.13489"
-  url: "https://arxiv.org/abs/2209.13489"
+references:
+  - type: article
+    title: "Reward Learning using Structural Motifs in Inverse Reinforcement Learning"
+    authors:
+      - family-names: Saqur
+        given-names: Raeid
+      - family-names: Garg
+        given-names: Animesh
+      - family-names: Rudzicz
+        given-names: Frank
+    year: 2022
+    journal: "arXiv preprint arXiv:2209.13489"
+    url: "https://arxiv.org/abs/2209.13489"

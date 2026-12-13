@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**', 'release/**']
   pull_request:
+  workflow_call:
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -17,17 +20,29 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, python: "3.10" }
-          - { os: ubuntu-latest, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.12.15", frozen: "1" }
+          - { os: ubuntu-latest, python: "3.13" }
           - { os: ubuntu-24.04-arm, python: "3.12" }
           - { os: macos-latest, python: "3.12" }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: astral-sh/setup-uv@v6
+      - name: Lint
+        run: |
+          uvx ruff check .
+          uvx ruff format --check .
       - name: Build the wheel
         run: uv build --wheel --out-dir dist
       - name: Install the wheel, not the source tree, so a missing asset fails here
         run: |
           uv venv --python ${{ matrix.python }} .ci-venv
-          uv pip install --python .ci-venv dist/*.whl pytest
+          pins=()
+          if [[ "${{ matrix.frozen }}" == "1" ]]; then
+            pins=(gymnasium==1.2.3 mujoco==3.5.0 numpy==2.5.5)
+          fi
+          uv pip install --python .ci-venv dist/*.whl pytest "${pins[@]}"
       - name: Test
+        env:
+          REACHER_REQUIRE_FROZEN: ${{ matrix.frozen }}
         run: .ci-venv/bin/python -m pytest -q
