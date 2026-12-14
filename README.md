@@ -20,10 +20,10 @@
   <a href="https://raeidsaqur.github.io/reacher-delivery/">
     <img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/docs.yml/badge.svg" alt="Docs" />
   </a>
-  <!-- After the release, add the DOI and arXiv badges:
-  <a href="https://doi.org/10.5281/zenodo.ZENODO_ID">
-    <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.ZENODO_ID.svg" alt="DOI" />
+  <a href="https://doi.org/10.5281/zenodo.25203572">
+    <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25203572.svg" alt="DOI" />
   </a>
+  <!-- After the arXiv submission, add the arXiv badge:
   <a href="https://arxiv.org/abs/ARXIV_ID">
     <img src="https://img.shields.io/badge/arXiv-ARXIV_ID-b31b1b.svg" alt="arXiv paper" />
   </a>
@@ -285,6 +285,7 @@ package, please cite SMIRL, the environment it modifies:
   title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
   year = {2026},
   version = {0.1.0},
+  doi = {10.5281/zenodo.25203573},
   url = {https://github.com/raeidsaqur/reacher-delivery}
 }
 

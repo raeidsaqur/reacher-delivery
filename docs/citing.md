@@ -9,6 +9,7 @@ package, please cite SMIRL, the environment it modifies:
   title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
   year = {2026},
   version = {0.1.0},
+  doi = {10.5281/zenodo.25203573},
   url = {https://github.com/raeidsaqur/reacher-delivery}
 }
 

@@ -4,6 +4,14 @@ title: "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Dela
 type: software
 version: 0.1.0
 date-released: 2026-12-14
+doi: 10.5281/zenodo.25203573
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25203573
+    description: "Zenodo archive of version 0.1.0"
+  - type: doi
+    value: 10.5281/zenodo.25203572
+    description: "Zenodo concept DOI for all versions"
 license: MIT
 repository-code: "https://github.com/raeidsaqur/reacher-delivery"
 authors:
