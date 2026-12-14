@@ -7,7 +7,7 @@ Importing the package registers the environments with Gymnasium::
 
 Three families of IDs are registered for the tasks Sequence1-4 and Switch:
 
-* ``ReacherDelivery/<Task>-v1``: the version 1.0 environments, unchanged.
+* ``ReacherDelivery/<Task>-v1``: the version 1 environments, unchanged.
 * ``ReacherDelivery/<Task>-Fixed-v2``: the four task balls at the SMIRL positions (``fixed_layout``) and the
   fingertip-to-ball vectors in the observation (``V2_KWARGS``); the setting of the SMIRL environment.
 * ``ReacherDelivery/<Task>-v2``: the fingertip-to-ball vectors with a random layout per episode, as in v1.

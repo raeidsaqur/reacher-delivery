@@ -1,12 +1,11 @@
 # Changelog
 
-## [1.1.0] — YYYY-MM-DD
+## [0.1.0] — YYYY-MM-DD
+
+First public release.
 
 ### Added
 
-- Random and fixed v2 tasks with fingertip vectors (`observe_relative`), fixed layouts and motor options for ball size and action repeat.
-- CleanRL baselines, trajectory checks, documentation and interactive replay.
-
-### Changed
-
-- Build the package with Hatch and derive versions from Git. The v1 IDs retain their original behaviour.
+- The `-v1` environments for Sequence1–4 and Switch: strict-order tasks with a hidden automaton, a terminal-only reward, distractors and an exogenous signal on Switch.
+- Random and fixed `-v2` environments with fingertip-to-ball vectors (`observe_relative`), fixed layouts and motor options for ball size and action repeat.
+- Frozen trajectory checks for the `-v1` and `-v2` IDs, a scripted oracle and reference controls, CleanRL baselines, documentation and an interactive replay.

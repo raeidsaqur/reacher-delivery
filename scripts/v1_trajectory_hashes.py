@@ -3,13 +3,13 @@
 For every registered ``-v1`` ID and seeds 0..4 the script records two episodes: uniform random actions from a seeded
 generator, and the privileged oracle. Each digest covers every observation, action, reward, termination flag and the
 automaton state at every step, as float64 / int64 bytes. ``tests/fixtures/v1_trajectory_hashes.json`` was written by
-this script from a checkout of v1.0.0; ``tests/test_v1_frozen.py`` recomputes the digests with the
+this script from a checkout of commit 503853a, the internal build that first defined the v1 IDs; ``tests/test_v1_frozen.py`` recomputes the digests with the
 installed package and compares them.
 
-To compare an installed package against a v1.0.0 checkout directly::
+To compare an installed package against a checkout of 503853a directly::
 
     python scripts/v1_trajectory_hashes.py --out now.json
-    PYTHONPATH=/path/to/v1.0.0/src python scripts/v1_trajectory_hashes.py --out v100.json
+    PYTHONPATH=/path/to/503853a/src python scripts/v1_trajectory_hashes.py --out v100.json
     diff now.json v100.json
 """
 

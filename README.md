@@ -238,7 +238,7 @@ package, please cite SMIRL, the environment it modifies:
   author = {Raeid Saqur},
   title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
   year = {2026},
-  version = {1.1.0},
+  version = {0.1.0},
   url = {https://github.com/raeidsaqur/reacher-delivery}
 }
 

@@ -1,4 +1,4 @@
-"""The motor-difficulty keyword arguments added in 1.1.0: action_repeat and ball_size (with the existing
+"""The motor-difficulty keyword arguments added for the v2 IDs: action_repeat and ball_size (with the existing
 touch_threshold, min_separation, layout_radius, start_clearance and horizon)."""
 
 import gymnasium as gym
