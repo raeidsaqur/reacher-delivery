@@ -58,3 +58,25 @@ Acceptance rates with 95% Wilson intervals for 300 seeds per v1 configuration. T
 | 200 | 4 | Switch | clock | 298/300 | 0.993 [0.976, 0.998] | 0.993 | 143, 146 |
 | 200 | 4 | Switch | blind_rbg | 160/300 | 0.533 [0.477, 0.589] | 0.533 | 27, 31 |
 | 200 | 4 | Switch | blind_ryg | 140/300 | 0.467 [0.411, 0.523] | 0.467 | 27, 33 |
+
+## Comparing two simulator stacks
+
+The [reference counts](data/reference.csv) above use Linux x86-64, Python 3.12.15,
+Gymnasium 1.2.3, MuJoCo 3.5.0 and NumPy 2.5.5. The [comparison run](data/compatibility.csv)
+uses macOS arm64, Python 3.13.9, Gymnasium 1.4.0, MuJoCo 4.1.0 and NumPy 2.5.5.
+Each sweep covers 16,200 episodes with seeds 0–299 per configuration.
+
+Acceptance counts match in 50 of 54 configurations, including all oracle, random-action
+and random-order runs. The four differences occur under the clock control.
+
+| Task | Horizon | Reference successes | Comparison successes |
+| --- | ---: | ---: | ---: |
+| Sequence4 | 60 | 297 | 296 |
+| Switch | 60 | 297 | 296 |
+| Sequence4 | 200 | 293 | 295 |
+| Switch | 200 | 298 | 296 |
+
+Each count is out of 300. Several variables changed together, so these runs cannot
+isolate a cause. Equal counts do not guarantee equal trajectories. Report the full
+stack alongside results. To regenerate the reference table without rerunning the sweep,
+install the evidence extra and run `python scripts/evidence.py docs/data/reference.csv generated`.
