@@ -6,10 +6,11 @@
 | joint velocities | 2 | |
 | fingertip position | 2 | |
 | ball positions: red, green, blue, yellow, then distractors | 8 + 2·`n_distractors` | |
+| ball positions minus fingertip position | 8 + 2·`n_distractors` | if `observe_relative` (on for both v2 variants) |
 | elapsed fraction `t / horizon` | 1 | if `observe_time` (default off) |
 | signal impulse | 1 | if `observe_signal` (default on for Switch, off otherwise) |
 
-v1 observation sizes: 24 (Sequence tasks) and 25 (Switch). Actions are joint torques in [-1, 1]² (gear 200).
+With four distractors, Sequence and Switch observations have 24 and 25 entries on v1, or 40 and 41 on v2. Actions are joint torques in [-1, 1]² (gear 200).
 One step is two physics substeps of 0.01 s.
 
 Reward modes (`reward_mode`):

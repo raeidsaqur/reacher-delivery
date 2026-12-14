@@ -1,19 +1,51 @@
-# reacher-delivery
+<p align="center">
+  <img src="https://raw.githubusercontent.com/raeidsaqur/reacher-delivery/main/docs/assets/wordmark-1200.png" width="440" alt="ReacherDelivery">
+</p>
 
-A continuous-control benchmark with non-Markovian (history-dependent), delayed, terminal-only rewards, for credit
-assignment over histories. Built on [Gymnasium](https://gymnasium.farama.org) and MuJoCo.
+<p align="center">Continuous control with ordered contacts and a single terminal reward</p>
 
-A two-link reacher must touch coloured balls in a task-defined order. The only reward is paid at the last step of the
-episode: 1 if the touch history satisfied the task, 0 otherwise. The observation shows the arm and every ball but not
-the task progress, so the reward depends on the order of past touches, not on the current state.
+<p align="center">
+  <a href="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml"><img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml/badge.svg" alt="CI"></a>
+  <a href="https://raeidsaqur.github.io/reacher-delivery/"><img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/docs.yml/badge.svg" alt="Documentation"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or later">
+  <a href="https://github.com/raeidsaqur/reacher-delivery/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-00766e" alt="MIT license"></a>
+</p>
+
+[Documentation](https://raeidsaqur.github.io/reacher-delivery/) · [Quick start](#quick-start) · [Replay source](https://github.com/raeidsaqur/reacher-delivery/tree/main/demo) · [Citation](https://github.com/raeidsaqur/reacher-delivery/blob/main/CITATION.cff)
+
+A two-link arm must touch red, green, blue and yellow in order. Both controllers below reach all four targets.
+Only one earns a reward. The first wrong touch settles the outcome, but the environment waits until step 60 to pay.
+
+![Sequence4 on one layout. The oracle touches R, G, B, Y and earns 1. The reversed tour earns 0.](https://raw.githubusercontent.com/raeidsaqur/reacher-delivery/main/docs/assets/sequence4.gif)
+
+Numbers beside the letters give contact steps. The rings mark visited targets. Grey balls never affect the reward.
+[Sequence4 video](https://raw.githubusercontent.com/raeidsaqur/reacher-delivery/main/docs/assets/sequence4.mp4) · [Switch video](https://raw.githubusercontent.com/raeidsaqur/reacher-delivery/main/docs/assets/switch.mp4)
 
 The environment is a modified version of the SMIRL ReacherDelivery environment (Saqur, Garg and Rudzicz, 2022), itself
-a modification of the Gym MuJoCo Reacher. The tasks, their semantics, the reward and the layouts are new in this
-package (see "Differences from the SMIRL environment").
+a modification of the Gym MuJoCo Reacher. The package changes the tasks, event rules, rewards and layout sampling.
 
-[![Tests](https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml/badge.svg)](https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/reacher-delivery)](https://pypi.org/project/reacher-delivery/)
-[Documentation](https://raeidsaqur.github.io/reacher-delivery/) · Demo and preprint forthcoming.
+## Install
+
+From a checkout with Python 3.10 or later, run `python -m pip install -e .`.
+For a reproducible development environment use `uv sync --locked --extra test`.
+The runtime requires Gymnasium with MuJoCo support, MuJoCo and NumPy.
+
+## Quick start
+
+```python
+import gymnasium as gym
+
+env = gym.make("reacher_delivery:ReacherDelivery/Sequence4-v1")
+obs, info = env.reset(seed=0)
+terminated = truncated = False
+while not (terminated or truncated):
+    obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+print(reward, info["accepted"], info["automaton_state"])
+env.close()
+```
+
+Keyword arguments to `gym.make` set the options below, for example
+`gym.make("ReacherDelivery/Switch-v1", observe_signal=False)`.
 
 ## What the benchmark tests
 
@@ -23,7 +55,7 @@ headline configuration (horizon 60, four distractors, 300 seeds per row; `script
 1. **Delay.** The reward arrives only at step 60. The touches that decide it happen much earlier: the oracle completes
    Sequence4 at a median step of 36 (95th percentile 41), and an episode never ends early, so the moment of success is
    not revealed.
-2. **Non-Markovian (history-dependent) reward.** The reward is a function of the order of touch events. A wrong
+2. **Non-Markovian (history-dependent) reward.** The reward is a function of the order of touch events. Before acceptance, a wrong
    task-ball touch fails the episode, so the order itself must be credited. On Sequence4, an order-blind policy that
    visits the four balls in a random order is accepted in 5.0% of episodes (1/4! = 4.2%), the reverse-order cycle in
    0%, and the oracle in 100%. Two episodes can end in final observations within 1e-3 at horizon 100 with different rewards (tested).
@@ -58,33 +90,10 @@ signal-blind rates are unchanged and uniform random accepts Sequence4 in 0/300.
 - **Random-order oracle**: the oracle controller visits the task's balls once in a uniformly random order; the
   order-blind reference. For Sequence-k it permutes the k balls (expected rate 1/k!); for Switch it permutes all four
   balls (expected 1/24).
-- **Clock control**: `observe_time=True`; a memoryless policy heads for the k-th ball in the k-th part of the episode
-  (for Switch it is also given the signal). It shows why the clock is hidden by default.
+- **Clock control**: `observe_time=True`; a scripted planner heads for the k-th ball in the k-th part of the episode
+  (for Switch it also receives the persistent signal flag). It shows why the clock is hidden by default.
 
 Reproduce with `python scripts/acceptance_rates.py --horizons 60 200`.
-
-## Install
-
-`pip install reacher-delivery`
-
-or, from a checkout, `uv pip install -e ".[test]"`. Python 3.10 or later. Runtime dependencies: `gymnasium[mujoco]`,
-`mujoco` and `numpy` only.
-
-## Quick start
-
-```python
-import gymnasium as gym
-
-env = gym.make("reacher_delivery:ReacherDelivery/Sequence4-v1")
-obs, info = env.reset(seed=0)
-terminated = truncated = False
-while not (terminated or truncated):
-    obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
-print(reward, info["accepted"], info["automaton_state"])
-```
-
-Keyword arguments to `gym.make` set the options below, for example
-`gym.make("ReacherDelivery/Switch-v1", observe_signal=False)`.
 
 ## Tasks
 
@@ -118,6 +127,10 @@ gap: median 14 steps, 5th percentile 9, minimum 6). With a window over the whole
 after the decision, and a signal-blind policy would be accepted in most episodes. Measure it with
 `python scripts/signal_window.py`.
 
+![Switch with a shared layout. The pulse at step 5 changes the second target from blue to yellow. Both runs earn 1.](https://raw.githubusercontent.com/raeidsaqur/reacher-delivery/main/docs/assets/switch.gif)
+
+These oracle runs force the signal off and on with `p_signal=0` and `p_signal=1`. The replay keeps the pulse time on screen for the viewer.
+
 ## Observation, action and reward
 
 | Part | Size | Notes |
@@ -126,10 +139,11 @@ after the decision, and a signal-blind policy would be accepted in most episodes
 | joint velocities | 2 | |
 | fingertip position | 2 | |
 | ball positions: red, green, blue, yellow, then distractors | 8 + 2·`n_distractors` | |
+| ball positions minus fingertip position | 8 + 2·`n_distractors` | if `observe_relative` (on for both v2 variants) |
 | elapsed fraction `t / horizon` | 1 | if `observe_time` (default off) |
 | signal impulse | 1 | if `observe_signal` (default on for Switch, off otherwise) |
 
-v1 observation sizes: 24 (Sequence tasks) and 25 (Switch). Actions are joint torques in [-1, 1]² (gear 200).
+With four distractors, Sequence and Switch observations have 24 and 25 entries on v1, or 40 and 41 on v2. Actions are joint torques in [-1, 1]² (gear 200).
 One step is two physics substeps of 0.01 s.
 
 Reward modes (`reward_mode`):
@@ -176,8 +190,8 @@ default, because it reveals the moment of success). There is no option to end on
 Layouts are sampled uniformly over the annulus by rejection, from the environment's seeded generator only. The oracle
 needs no layout constraint beyond these.
 
-**Why the clock is off.** With `observe_time=True`, a memoryless policy that uses the clock and ball
-positions (plus the Switch signal) solves the ordered tasks in 99–100% of episodes (table above). Use the clock only as a control.
+**Why the clock is off.** With `observe_time=True`, a scripted planner that uses the clock and ball
+positions (plus the persistent Switch signal flag) succeeds in 99–100% of trials at horizon 60. Use the clock only as a control.
 
 ## Oracle, controls and wrappers
 

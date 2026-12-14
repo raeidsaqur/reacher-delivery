@@ -43,3 +43,9 @@ Switch      Start ─R→ wait B ─B→ wait G ─G→ accept
 ```
 
 Shorter sequences accept at the corresponding prefix. Any unlisted task touch before acceptance rejects. Both terminal states absorb all later inputs.
+
+## Two branches of Switch
+
+![Switch with a shared layout. The pulse at step 5 changes the second target from blue to yellow. Both runs earn 1.](assets/switch.gif)
+
+These oracle runs force the signal off and on with `p_signal=0` and `p_signal=1`. The replay keeps the pulse time on screen for the viewer.

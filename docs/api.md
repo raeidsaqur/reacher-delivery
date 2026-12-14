@@ -26,8 +26,8 @@
 Layouts are sampled uniformly over the annulus by rejection, from the environment's seeded generator only. The oracle
 needs no layout constraint beyond these.
 
-**Why the clock is off.** With `observe_time=True`, a memoryless policy that uses the clock and ball
-positions (plus the Switch signal) solves the ordered tasks in 99–100% of episodes (table above). Use the clock only as a control.
+**Why the clock is off.** With `observe_time=True`, a scripted planner that uses the clock and ball
+positions (plus the persistent Switch signal flag) succeeds in 99–100% of trials at horizon 60. Use the clock only as a control.
 
 ## Oracle, controls and wrappers
 

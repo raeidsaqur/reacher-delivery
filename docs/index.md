@@ -1,17 +1,14 @@
 # ReacherDelivery
 
-A continuous-control benchmark with non-Markovian (history-dependent), delayed, terminal-only rewards, for credit
-assignment over histories. Built on [Gymnasium](https://gymnasium.farama.org) and MuJoCo.
+A two-link arm must touch red, green, blue and yellow in order. Both controllers below reach all four targets.
+Only one earns a reward. The first wrong touch settles the outcome, but the environment waits until step 60 to pay.
 
-A two-link reacher must touch coloured balls in a task-defined order. The only reward is paid at the last step of the
-episode: 1 if the touch history satisfied the task, 0 otherwise. The observation shows the arm and every ball but not
-the task progress, so the reward depends on the order of past touches, not on the current state.
+![Sequence4 on one layout. The oracle touches R, G, B, Y and earns 1. The reversed tour earns 0.](assets/sequence4.gif)
 
-The environment is a modified version of the SMIRL ReacherDelivery environment (Saqur, Garg and Rudzicz, 2022), itself
-a modification of the Gym MuJoCo Reacher. The tasks, their semantics, the reward and the layouts are new in this
-package (see "Differences from the SMIRL environment").
+Numbers beside the letters give contact steps. The rings mark visited targets. Grey balls never affect the reward.
+[Sequence4 video](assets/sequence4.mp4) · [Switch video](assets/switch.mp4)
 
+[Run your first episode](start.md) · [Choose an environment](versions.md) · [Compare controls](results.md)
 
-Install with `pip install reacher-delivery`. [Run your first episode](start.md) or [compare scripted controls](results.md).
-
-The interactive demo is forthcoming. To build the replay locally, see [the demo sources](https://github.com/raeidsaqur/reacher-delivery/tree/main/demo).
+ReacherDelivery adapts the [SMIRL environment](origins.md) for Gymnasium and MuJoCo.
+Explore [Switch](tasks.md) to see how a brief pulse changes the required order, or [build the interactive replay](https://github.com/raeidsaqur/reacher-delivery/tree/main/demo).

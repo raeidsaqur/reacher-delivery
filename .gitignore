@@ -10,3 +10,8 @@ dist/
 .ruff_cache/
 src/reacher_delivery/_version.py
 site/
+/renders/
+!docs/assets/sequence4.gif
+!docs/assets/switch.gif
+!docs/assets/sequence4.mp4
+!docs/assets/switch.mp4

@@ -1,6 +1,6 @@
 # Reference controls
 
-Acceptance rates with 95% Wilson intervals for 300 seeds per v1 configuration. The clock control also receives the Switch signal. Run `python scripts/acceptance_rates.py --csv rates.csv` from the repository root.
+Acceptance rates with 95% Wilson intervals for 300 seeds per v1 configuration. The clock control also receives the persistent Switch signal flag, beyond the one-step pulse. Run `python scripts/acceptance_rates.py --csv rates.csv` from the repository root.
 
 | horizon | distractors | task | policy | accepted | rate [95% CI] | final progress > 0 | steps to accept (median, p95) |
 | --- | --- | --- | --- | --- | --- | --- | --- |

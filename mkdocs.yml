@@ -3,6 +3,8 @@ site_url: https://raeidsaqur.github.io/reacher-delivery/
 repo_url: https://github.com/raeidsaqur/reacher-delivery
 theme:
   name: material
+  logo: assets/icon-128.png
+  favicon: assets/icon-32.png
   palette:
     primary: teal
     accent: amber

@@ -38,6 +38,7 @@ def rollout(policy):
 
 
 def figure():
+    plt.rcParams["pdf.fonttype"] = 42
     a, b = rollout(oracle_action), rollout(OrderController("ybgr"))
     assert a[2:] == ("rgby", 1) and b[2:] == ("ybgr", 0)
     assert all(np.array_equal(a[1][k], p) for k, p in b[1].items())

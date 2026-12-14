@@ -1,9 +1,8 @@
 # Getting started
 
-`pip install reacher-delivery`
-
-or, from a checkout, `uv pip install -e ".[test]"`. Python 3.10 or later. Runtime dependencies: `gymnasium[mujoco]`,
-`mujoco` and `numpy` only.
+From a checkout with Python 3.10 or later, run `python -m pip install -e .`.
+For a reproducible development environment use `uv sync --locked --extra test`.
+The runtime requires Gymnasium with MuJoCo support, MuJoCo and NumPy.
 
 ## Quick start
 

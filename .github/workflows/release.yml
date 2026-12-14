@@ -18,9 +18,10 @@ jobs:
       - run: |
           version="${GITHUB_REF_NAME#v}"
           grep -Fx "version: $version" CITATION.cff
-          grep -Eq "^date-released: [0-9]{4}-[0-9]{2}-[0-9]{2}$" CITATION.cff
-          grep -Fq "\"version\": \"$version\"" .zenodo.json
-          if grep -Fq "## [$version] — YYYY-MM-DD" docs/changelog.md; then echo "undated changelog" >&2; exit 1; fi
+          released=$(sed -n 's/^date-released: //p' CITATION.cff)
+          python -c 'import datetime,sys; datetime.date.fromisoformat(sys.argv[1])' "$released"
+          jq -e --arg v "$version" --arg d "$released" '.version == $v and .publication_date == $d' .zenodo.json
+          grep -Fx "## [$version] — $released" docs/changelog.md
           bash scripts/release_notes.sh "$version" > /dev/null
           uv build
           uvx twine check dist/*
@@ -48,4 +49,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/release_notes.sh "${GITHUB_REF_NAME#v}" > notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md
+          fi
