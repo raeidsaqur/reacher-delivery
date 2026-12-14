@@ -1,6 +1,7 @@
 # Getting started
 
-From a checkout with Python 3.10 or later, run `python -m pip install -e .`.
+With Python 3.10 or later, run `pip install reacher-delivery`.
+From a checkout, run `python -m pip install -e .`.
 For a reproducible development environment use `uv sync --locked --extra test`.
 The runtime requires Gymnasium with MuJoCo support, MuJoCo and NumPy.
 
