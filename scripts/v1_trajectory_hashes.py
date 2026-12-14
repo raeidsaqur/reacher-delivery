@@ -28,6 +28,20 @@ SEEDS = (0, 1, 2, 3, 4)
 POLICIES = ("random", "oracle")
 
 
+def numpy_simd() -> str:
+    """NumPy's enabled runtime SIMD targets, e.g. "X86_V3 X86_V4 AVX512_ICL".
+
+    NumPy picks its transcendental kernels by these targets, so the oracle's trigonometry, and with it the oracle
+    digests, can differ in the last bits between processors with and without AVX-512.
+    """
+    try:
+        from numpy._core._multiarray_umath import __cpu_dispatch__, __cpu_features__
+    except ImportError:  # NumPy 1.x
+        from numpy.core._multiarray_umath import __cpu_dispatch__, __cpu_features__
+
+    return " ".join(t for t in __cpu_dispatch__ if __cpu_features__.get(t))
+
+
 def episode_digest(env_id: str, seed: int, policy: str) -> str:
     import gymnasium as gym
 
@@ -86,6 +100,7 @@ def main() -> None:
         "numpy": np.__version__,
         "gymnasium": gymnasium.__version__,
         "mujoco": mujoco.__version__,
+        "numpy_simd": numpy_simd(),
         "digests": compute(args.version),
     }
     with open(args.out, "w") as f:

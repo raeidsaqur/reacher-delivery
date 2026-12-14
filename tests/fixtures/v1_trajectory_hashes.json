@@ -55,6 +55,19 @@
  "machine": "x86_64",
  "mujoco": "3.5.0",
  "numpy": "2.5.5",
+ "numpy_simd": "X86_V3 X86_V4 AVX512_ICL",
+ "numpy_simd_variants": {
+  "X86_V3": {
+   "ReacherDelivery/Sequence1-v1|seed=4|oracle": "42dd93c7d6a922ad09c07cc29a2ef3fb4d304d994cc60f5d1e1a7aacea4e7938",
+   "ReacherDelivery/Sequence2-v1|seed=4|oracle": "4ad454ef44c1de8f506be6ac80477945ab8cc84dbbb6f302865607cce009ec49",
+   "ReacherDelivery/Sequence3-v1|seed=1|oracle": "99def46f08a8fccec962a0aa4679a789464a9718206fcb98f90f89b064390954",
+   "ReacherDelivery/Sequence3-v1|seed=4|oracle": "a87251ae3e7222309f82e94e204c93857cbcb7812bd3dce05a0b70e0fd6db34e",
+   "ReacherDelivery/Sequence4-v1|seed=1|oracle": "864a4cd8f2e28be0d19e4acc04d15faefcbb3fcaa315e6e5c0d06deeea5a4809",
+   "ReacherDelivery/Sequence4-v1|seed=4|oracle": "c1e936269b0867c989ddd784f21b25074565954e308594b763fad82f108cc166",
+   "ReacherDelivery/Switch-v1|seed=1|oracle": "9a39a5701fea495b7e32d5fddb31e88db0f33e01d4add38f75d2f5deedcd1796",
+   "ReacherDelivery/Switch-v1|seed=4|oracle": "4ffcdb9da58b2a5edb41a22cf9ad5730928acc69a308b3fae2ca5ed33c302231"
+  }
+ },
  "package_version": "1.0.0",
  "python": "3.12.15"
 }
