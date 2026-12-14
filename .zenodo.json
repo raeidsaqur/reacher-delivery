@@ -1,8 +1,18 @@
 {
   "title": "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards",
   "upload_type": "software",
+  "version": "0.1.0",
+  "publication_date": "2026-12-14",
   "description": "Gymnasium and MuJoCo tasks with strict touch order and terminal rewards, adapted from SMIRL.",
-  "creators": [{"name": "Saqur, Raeid"}],
+  "creators": [
+    {
+      "name": "Saqur, Raeid"
+    }
+  ],
   "license": "MIT",
-  "keywords": ["reinforcement learning", "MuJoCo", "credit assignment"]
+  "keywords": [
+    "reinforcement learning",
+    "MuJoCo",
+    "credit assignment"
+  ]
 }

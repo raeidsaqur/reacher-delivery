@@ -18,6 +18,9 @@ jobs:
       - run: |
           version="${GITHUB_REF_NAME#v}"
           grep -Fx "version: $version" CITATION.cff
+          grep -Eq "^date-released: [0-9]{4}-[0-9]{2}-[0-9]{2}$" CITATION.cff
+          grep -Fq "\"version\": \"$version\"" .zenodo.json
+          if grep -Fq "## [$version] — YYYY-MM-DD" docs/changelog.md; then echo "undated changelog" >&2; exit 1; fi
           bash scripts/release_notes.sh "$version" > /dev/null
           uv build
           uvx twine check dist/*

@@ -3,6 +3,7 @@ message: "Please cite the software and its SMIRL predecessor."
 title: "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards"
 type: software
 version: 0.1.0
+date-released: 2026-12-14
 license: MIT
 repository-code: "https://github.com/raeidsaqur/reacher-delivery"
 authors:
