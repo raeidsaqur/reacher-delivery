@@ -5,10 +5,41 @@
 <p align="center">Continuous control with ordered contacts and a single terminal reward</p>
 
 <p align="center">
-  <a href="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml"><img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml/badge.svg" alt="CI"></a>
-  <a href="https://raeidsaqur.github.io/reacher-delivery/"><img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/docs.yml/badge.svg" alt="Documentation"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or later">
-  <a href="https://github.com/raeidsaqur/reacher-delivery/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-00766e" alt="MIT license"></a>
+  <a href="https://pypi.org/project/reacher-delivery/">
+    <img src="https://img.shields.io/pypi/v/reacher-delivery.svg" alt="PyPI version" />
+  </a>
+  <a href="https://pypi.org/project/reacher-delivery/">
+    <img src="https://img.shields.io/pypi/pyversions/reacher-delivery.svg" alt="Python versions" />
+  </a>
+  <a href="https://github.com/raeidsaqur/reacher-delivery/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
+  </a>
+  <a href="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml">
+    <img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/tests.yml/badge.svg" alt="Tests" />
+  </a>
+  <a href="https://raeidsaqur.github.io/reacher-delivery/">
+    <img src="https://github.com/raeidsaqur/reacher-delivery/actions/workflows/docs.yml/badge.svg" alt="Docs" />
+  </a>
+  <!-- After the release, add the DOI and arXiv badges:
+  <a href="https://doi.org/10.5281/zenodo.ZENODO_ID">
+    <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.ZENODO_ID.svg" alt="DOI" />
+  </a>
+  <a href="https://arxiv.org/abs/ARXIV_ID">
+    <img src="https://img.shields.io/badge/arXiv-ARXIV_ID-b31b1b.svg" alt="arXiv paper" />
+  </a>
+  -->
+</p>
+
+<p align="center">
+  <a href="#quick-start">
+    <img src="https://img.shields.io/badge/Works_with-Gymnasium_|_MuJoCo-blue.svg" alt="Works with Gymnasium and MuJoCo" />
+  </a>
+  <a href="https://x.com/RaeidSaqur">
+    <img src="https://img.shields.io/badge/Follow_on_X-%40RaeidSaqur-000000?logo=x" alt="Follow @RaeidSaqur on X" />
+  </a>
+  <a href="https://www.linkedin.com/in/raeidsaqur/">
+    <img src="https://img.shields.io/badge/LinkedIn-Raeid_Saqur-0A66C2?logo=linkedin" alt="Raeid Saqur on LinkedIn" />
+  </a>
 </p>
 
 [Documentation](https://raeidsaqur.github.io/reacher-delivery/) · [Quick start](#quick-start) · [Replay source](https://github.com/raeidsaqur/reacher-delivery/tree/main/demo) · [Citation](https://github.com/raeidsaqur/reacher-delivery/blob/main/CITATION.cff)
