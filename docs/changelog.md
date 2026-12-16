@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Frozen trajectory tests now use the NumPy SIMD targets recorded for each CPU. This accounts for rounding differences in 39 oracle trajectories on x86-64 processors without AVX-512 and preserves all original reference digests.
+- Frozen trajectory tests now use the NumPy SIMD targets recorded for each CPU. This accounts for rounding differences in 39 oracle trajectories on x86-64 processors without AVX-512 and preserves all original reference digests. Processors that also report `AVX512_SPR` use the same 150 reference digests as the original AVX-512 stack.
 
 All 15 Gymnasium environment IDs, dynamics, observations and rewards are unchanged.
 
