@@ -8,8 +8,8 @@ package, please cite SMIRL, the environment it modifies:
   author = {Raeid Saqur},
   title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
   year = {2026},
-  version = {0.1.0},
-  doi = {10.5281/zenodo.25203573},
+  version = {0.1.1},
+  doi = {10.5281/zenodo.25203572},
   url = {https://github.com/raeidsaqur/reacher-delivery}
 }
 
@@ -20,6 +20,8 @@ package, please cite SMIRL, the environment it modifies:
   year    = {2022}
 }
 ```
+
+The DOI above covers all releases. For experiments that used [version 0.1.0](https://doi.org/10.5281/zenodo.25203573), cite that version and its archived DOI instead.
 
 For the NMRDP concept:
 

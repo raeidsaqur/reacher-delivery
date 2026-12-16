@@ -79,6 +79,13 @@ env.close()
 Keyword arguments to `gym.make` set the options below, for example
 `gym.make("ReacherDelivery/Switch-v1", observe_signal=False)`.
 
+## Stochastic filtering
+
+Use `reacher_delivery.filtering` to estimate a hidden sensor bias from a recorded episode.
+The [Switch example](https://raeidsaqur.github.io/reacher-delivery/filtering/) shows how to simulate noisy
+measurements and compute the conditional mean and variance at each step. The simulation runs offline and
+leaves the original episode unchanged.
+
 ## What the benchmark tests
 
 The benchmark combines three challenges for credit assignment. The evidence is at the
@@ -284,8 +291,8 @@ package, please cite SMIRL, the environment it modifies:
   author = {Raeid Saqur},
   title = {ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards},
   year = {2026},
-  version = {0.1.0},
-  doi = {10.5281/zenodo.25203573},
+  version = {0.1.1},
+  doi = {10.5281/zenodo.25203572},
   url = {https://github.com/raeidsaqur/reacher-delivery}
 }
 

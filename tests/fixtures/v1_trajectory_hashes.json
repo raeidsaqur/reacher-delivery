@@ -56,6 +56,9 @@
  "mujoco": "3.5.0",
  "numpy": "2.5.5",
  "numpy_simd": "X86_V3 X86_V4 AVX512_ICL",
+ "numpy_simd_equivalents": [
+  "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
+ ],
  "numpy_simd_variants": {
   "X86_V3": {
    "ReacherDelivery/Sequence1-v1|seed=4|oracle": "42dd93c7d6a922ad09c07cc29a2ef3fb4d304d994cc60f5d1e1a7aacea4e7938",

@@ -45,10 +45,19 @@ def _expected(fixture, key, simd):
     The fixtures were recorded where NumPy dispatches AVX-512 kernels. Without AVX-512 some oracle digests differ in
     floating-point rounding; ``numpy_simd_variants`` records those digests, and every other digest is shared.
     """
-    if simd == fixture["numpy_simd"]:
+    if simd == fixture["numpy_simd"] or simd in fixture.get("numpy_simd_equivalents", ()):
         return fixture["digests"][key]
     variant = fixture["numpy_simd_variants"].get(simd)
     return None if variant is None else variant.get(key, fixture["digests"][key])
+
+
+def test_simd_selection_preserves_exact_references():
+    for fixture in (FIXTURE, V2):
+        for key, digest in fixture["digests"].items():
+            assert _expected(fixture, key, "X86_V3 X86_V4 AVX512_ICL AVX512_SPR") == digest
+            assert _expected(fixture, key, "X86_V3 X86_V4 AVX512_ICL") == digest
+            assert _expected(fixture, key, "X86_V3") == fixture["numpy_simd_variants"]["X86_V3"].get(key, digest)
+            assert _expected(fixture, key, "unknown") is None
 
 
 def test_simd_variants_cover_only_oracle_episodes():

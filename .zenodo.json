@@ -1,8 +1,8 @@
 {
   "title": "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards",
   "upload_type": "software",
-  "version": "0.1.0",
-  "publication_date": "2026-12-14",
+  "version": "0.1.1",
+  "publication_date": "2026-12-16",
   "description": "Gymnasium and MuJoCo tasks with strict touch order and terminal rewards, adapted from SMIRL.",
   "creators": [
     {

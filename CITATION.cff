@@ -2,13 +2,10 @@ cff-version: 1.2.0
 message: "Please cite the software and its SMIRL predecessor."
 title: "ReacherDelivery: A Continuous-Control Benchmark with Non-Markovian, Delayed, Terminal-Only Rewards"
 type: software
-version: 0.1.0
-date-released: 2026-12-14
-doi: 10.5281/zenodo.25203573
+version: 0.1.1
+date-released: 2026-12-16
+doi: 10.5281/zenodo.25203572
 identifiers:
-  - type: doi
-    value: 10.5281/zenodo.25203573
-    description: "Zenodo archive of version 0.1.0"
   - type: doi
     value: 10.5281/zenodo.25203572
     description: "Zenodo concept DOI for all versions"
