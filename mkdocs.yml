@@ -17,6 +17,7 @@ nav:
   - Versions: versions.md
   - Reference results: results.md
   - Baselines: baselines.md
+  - Stochastic filtering: filtering.md
   - API: api.md
   - Differences from SMIRL: origins.md
   - Citing: citing.md
