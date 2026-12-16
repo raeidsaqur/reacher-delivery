@@ -39,12 +39,32 @@ STACK = {
 }
 
 
+def _expected(fixture, key, simd):
+    """The recorded digest for this NumPy SIMD level, or None if none was recorded.
+
+    The fixtures were recorded where NumPy dispatches AVX-512 kernels. Without AVX-512 some oracle digests differ in
+    floating-point rounding; ``numpy_simd_variants`` records those digests, and every other digest is shared.
+    """
+    if simd == fixture["numpy_simd"]:
+        return fixture["digests"][key]
+    variant = fixture["numpy_simd_variants"].get(simd)
+    return None if variant is None else variant.get(key, fixture["digests"][key])
+
+
+def test_simd_variants_cover_only_oracle_episodes():
+    for fixture in (FIXTURE, V2):
+        for variant in fixture["numpy_simd_variants"].values():
+            assert variant and all(k.endswith("|oracle") and k in fixture["digests"] for k in variant)
+
+
 @pytest.mark.parametrize("key", sorted(FIXTURE["digests"] | V2["digests"]))
 def test_frozen_trajectory(key):
     fixture = FIXTURE if key in FIXTURE["digests"] else V2
-    if platform.system() != "Linux" or any(fixture[k] != v for k, v in STACK.items()):
+    simd = _script().numpy_simd()
+    expected = _expected(fixture, key, simd) if platform.system() == "Linux" else None
+    if expected is None or any(fixture[k] != v for k, v in STACK.items()):
         if os.getenv("REACHER_REQUIRE_FROZEN") == "1":
-            pytest.fail(f"Expected the frozen Linux stack, got {platform.system()} {STACK}")
-        pytest.skip("No frozen fixture for this platform and dependency stack")
+            pytest.fail(f"Expected the frozen Linux stack, got {platform.system()} {STACK}, NumPy SIMD {simd!r}")
+        pytest.skip("No frozen fixture for this platform, dependency stack and NumPy SIMD level")
     env_id, seed, policy = key.split("|")
-    assert _script().episode_digest(env_id, int(seed.split("=")[1]), policy) == fixture["digests"][key]
+    assert _script().episode_digest(env_id, int(seed.split("=")[1]), policy) == expected
